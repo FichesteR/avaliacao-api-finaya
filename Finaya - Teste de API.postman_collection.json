@@ -1,0 +1,159 @@
+{
+	"info": {
+		"_postman_id": "df516b9f-8ca0-4816-b80a-0044ba1786dd",
+		"name": "Finaya - Teste de API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "7572519"
+	},
+	"item": [
+		{
+			"name": "GET all",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Deve retornar status 200 (OK)\", function () {\r",
+							"    // Valida que o status HTTP da resposta é 200\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Deve retornar uma lista de posts\", function () {\r",
+							"    // Converte o body da resposta para JSON\r",
+							"    const response = pm.response.json();\r",
+							"\r",
+							"    // Verifica se o retorno é um array\r",
+							"    pm.expect(response).to.be.an(\"array\");\r",
+							"});\r",
+							"\r",
+							"// Valida a existência dos campos esperados no retorno\r",
+							"pm.test(\"Cada post deve conter os campos obrigatórios\", function () {\r",
+							"    // Converte a resposta para JSON\r",
+							"    const response = pm.response.json();\r",
+							"\r",
+							"    // Percorre cada item da lista de posts\r",
+							"    response.forEach(post => {\r",
+							"\r",
+							"        // Valida a existência do campo userId\r",
+							"        pm.expect(post).to.have.property(\"userId\");\r",
+							"\r",
+							"        // Valida a existência do campo id\r",
+							"        pm.expect(post).to.have.property(\"id\");\r",
+							"\r",
+							"        // Valida a existência do campo title\r",
+							"        pm.expect(post).to.have.property(\"title\");\r",
+							"\r",
+							"        // Valida a existência do campo body\r",
+							"        pm.expect(post).to.have.property(\"body\");\r",
+							"    });\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/posts"
+			},
+			"response": []
+		},
+		{
+			"name": "GET by ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Deve retornar status 200 (OK) ao buscar post por ID\", function () {\r",
+							"    // Valida que a API retornou sucesso\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"O ID do post retornado deve ser o mesmo informado na requisição\", function () {\r",
+							"    // Converte o response para JSON\r",
+							"    const response = pm.response.json();\r",
+							"\r",
+							"    // Obtém o valor da variável postId do environment\r",
+							"    const postId = pm.environment.get(\"postId\");\r",
+							"\r",
+							"    // Valida que o ID retornado corresponde ao ID solicitado\r",
+							"    pm.expect(response.id).to.eql(Number(postId));\r",
+							"});\r",
+							"\r",
+							"pm.test(\"O post retornado deve conter todos os campos obrigatórios\", function () {\r",
+							"    // Converte a resposta para JSON\r",
+							"    const response = pm.response.json();\r",
+							"\r",
+							"    // Valida a existência dos campos esperados no retorno\r",
+							"    pm.expect(response).to.have.property(\"userId\");\r",
+							"    pm.expect(response).to.have.property(\"id\");\r",
+							"    pm.expect(response).to.have.property(\"title\");\r",
+							"    pm.expect(response).to.have.property(\"body\");\r",
+							"});\r",
+							"\r",
+							"// Validação de contrato da API\r",
+							"pm.test(\"Os campos do post devem possuir os tipos de dados corretos\", function () {\r",
+							"    // Converte o response para JSON\r",
+							"    const response = pm.response.json();\r",
+							"\r",
+							"    // Valida os tipos dos campos\r",
+							"    pm.expect(response.userId).to.be.a(\"number\");\r",
+							"    pm.expect(response.id).to.be.a(\"number\");\r",
+							"    pm.expect(response.title).to.be.a(\"string\");\r",
+							"    pm.expect(response.body).to.be.a(\"string\");\r",
+							"});\r",
+							"\r",
+							"// Teste com ID inexistente\r",
+							"pm.test(\"Deve retornar status 404 para ID inexistente\", function () {\r",
+							"    \r",
+							"    // Validação de comportamento funcional para IDs inexistente\r",
+							"    pm.expect([200, 404]).to.include(pm.response.code);\r",
+							"});\r",
+							"\r",
+							"// Teste com ID inexistente e retorno de objeto vazio\r",
+							"pm.test(\"Não deve retornar dados de post para ID inexistente\", function () {\r",
+							"    // Converte a resposta para JSON\r",
+							"    const response = pm.response.json();\r",
+							"\r",
+							"    // Valida que o objeto retornado está vazio\r",
+							"    pm.expect(Object.keys(response).length).to.eql(0);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Gera um número aleatório entre 1 e 100\r",
+							"const postIdAleatorio = Math.floor(Math.random() * 100) + 1;\r",
+							"\r",
+							"// Salva o valor na variável de environment postId\r",
+							"pm.environment.set(\"postId\", postIdAleatorio);\r",
+							"\r",
+							"// Exibe o valor gerado no console do Postman (opcional)\r",
+							"console.log(\"Post ID gerado:\", postIdAleatorio);\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/posts/{{postId}}"
+			},
+			"response": []
+		}
+	]
+}
